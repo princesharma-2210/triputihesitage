@@ -1,0 +1,27 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --brand: #0b6fb8;
+  --accent: #ff7f11;
+}
+
+html { scroll-behavior: smooth; }
+body { @apply bg-slate-50 text-slate-800 antialiased; }
+
+@layer components {
+  .container-main { @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8; }
+  .btn-primary { @apply inline-flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-semibold px-5 py-3 rounded-xl transition-all shadow-sm hover:shadow-md; }
+  .btn-accent { @apply inline-flex items-center justify-center gap-2 bg-accent-500 hover:bg-accent-600 text-white font-semibold px-5 py-3 rounded-xl transition-all shadow-sm hover:shadow-md; }
+  .btn-outline { @apply inline-flex items-center justify-center gap-2 border-2 border-brand-600 text-brand-700 hover:bg-brand-50 font-semibold px-5 py-3 rounded-xl transition-all; }
+  .card { @apply bg-white rounded-2xl border border-slate-100 shadow-card hover:shadow-lg transition-all duration-300; }
+  .section-title { @apply text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 font-display; }
+  .section-sub { @apply text-slate-500 mt-2 text-sm sm:text-base max-w-2xl; }
+  .input { @apply w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 bg-white; }
+  .label { @apply block text-sm font-medium text-slate-700 mb-1.5; }
+  .badge { @apply inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold; }
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
