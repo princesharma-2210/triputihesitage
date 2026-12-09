@@ -5,6 +5,7 @@ import { useAuth } from '@/context/AuthContext';
 import { Menu, ChevronDown, User, LogOut, LayoutDashboard, Phone, MapPin } from 'lucide-react';
 import { LOCATIONS } from '@/types';
 import logo from './image/logo.png';
+import Image from "next/image";
 
 const navLinks = [
   { label: 'Buy', href: '/properties?purpose=BUY' },
@@ -41,7 +42,7 @@ export default function Navbar() {
         <div className="flex items-center justify-between h-16 lg:h-18">
           <Link href="/" className="flex items-center gap-2 flex-shrink-0">
             <div className="w-22 h-16 rounded-xxl ">
-  <img
+  <Image
     src={logo.src}
     alt="Logo"
     className="w-full h-full object-contain"
