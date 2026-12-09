@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
-import { Menu, ChevronDown, User, LogOut, LayoutDashboard, Phone, MapPin, Component } from 'lucide-react';
+import { Menu, ChevronDown, User, LogOut, LayoutDashboard, Phone, MapPin } from 'lucide-react';
 import { LOCATIONS } from '@/types';
 import logo from './image/logo.png';
 
