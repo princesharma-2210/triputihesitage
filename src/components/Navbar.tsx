@@ -2,8 +2,9 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
-import { Menu, ChevronDown, User, LogOut, LayoutDashboard, Phone, MapPin } from 'lucide-react';
+import { Menu, ChevronDown, User, LogOut, LayoutDashboard, Phone, MapPin, Component } from 'lucide-react';
 import { LOCATIONS } from '@/types';
+import logo from './image/logo.png';
 
 const navLinks = [
   { label: 'Buy', href: '/properties?purpose=BUY' },
@@ -32,17 +33,23 @@ export default function Navbar() {
               <Link key={c} href={`/properties?location=${c}`} className="hover:text-accent-400 whitespace-nowrap transition-colors">{c}</Link>
             ))}
           </div>
-          <a href="tel:+919999000001" className="hidden sm:flex items-center gap-1 text-brand-200 hover:text-white whitespace-nowrap"><Phone size={13} /> +91 99990 00001</a>
+          <a href="tel:+919999000001" className="hidden sm:flex items-center gap-1 text-brand-200 hover:text-white whitespace-nowrap"><Phone size={13} /> +91 80106 67756</a>
         </div>
       </div>
 
       <div className="container-main">
         <div className="flex items-center justify-between h-16 lg:h-18">
           <Link href="/" className="flex items-center gap-2 flex-shrink-0">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-600 to-brand-800 flex items-center justify-center text-white font-bold text-lg font-display shadow">T</div>
+            <div className="w-22 h-16 rounded-xxl ">
+  <img
+    src={logo.src}
+    alt="Logo"
+    className="w-full h-full object-contain"
+  />
+</div>
             <div className="leading-tight">
-              <div className="font-display font-extrabold text-lg sm:text-xl text-brand-900 tracking-tight">Trupti<span className="text-accent-500">Heritage</span></div>
-              <div className="text-[10px] text-slate-500 -mt-0.5 tracking-wide hidden sm:block">Property • Services • Living</div>
+              <div className="font-display font-extrabold text-lg sm:text-xl text-brand-900 tracking-tight">Tirupati<span className="text-accent-500">Heritage</span></div>
+              <div className="text-[10px] text-slate-500 -mt-0.5 tracking-wide hidden sm:block">संस्कृति  • परम्परा • धरोहर </div>
             </div>
           </Link>
 
