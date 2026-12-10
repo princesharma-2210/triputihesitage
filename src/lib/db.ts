@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import bcrypt from 'bcryptjs';
-import { User, Property, InteriorService, HomeService, ServiceProvider, Material, HomeStay, ShiftService, SafetyProduct, Booking, Inquiry, Order, ListingRequest } from '@/types';
+import { User, Property, InteriorService, HomeService, ServiceProvider, Material, HomeStay, ShiftService, SafetyProduct, Booking, Inquiry, Order, ListingRequest, Visit } from '@/types';
 
 export interface DB {
   users: User[];
@@ -17,6 +17,7 @@ export interface DB {
   inquiries: Inquiry[];
   orders: Order[];
   listingRequests: ListingRequest[];
+  visits: Visit[];
 }
 
 import os from 'os';
@@ -93,14 +94,17 @@ function seed(): DB {
     { id: 'sf4', name: 'Smoke & Gas Leak Alarm', category: 'Alarms', price: 1899, priceLabel: '₹1,899', description: 'Early warning alarm for smoke and LPG leakage with loud siren.', image: 'https://images.unsplash.com/photo-1582139329536-e7284fece509?w=1200&q=80', brand: 'AlertPro', inStock: true, rating: 4.4 },
   ];
 
-  return { users, properties, interiorServices, homeServices, serviceProviders, materials, homeStays, shiftServices, safetyProducts, bookings: [], inquiries: [], orders: [], listingRequests: [] };
+  return { users, properties, interiorServices, homeServices, serviceProviders, materials, homeStays, shiftServices, safetyProducts, bookings: [], inquiries: [], orders: [], listingRequests: [], visits: [] };
 }
 
 function readDB(): DB {
   try {
     if (fs.existsSync(DB_PATH)) {
       const raw = fs.readFileSync(DB_PATH, 'utf-8');
-      return JSON.parse(raw) as DB;
+      const db = JSON.parse(raw) as DB;
+      if (!db.visits) db.visits = [];
+      if (!db.listingRequests) db.listingRequests = [];
+      return db;
     }
   } catch {}
   const initial = seed();

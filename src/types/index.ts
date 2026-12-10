@@ -201,3 +201,11 @@ export interface ListingRequest {
   status: 'PENDING' | 'APPROVED' | 'REJECTED';
   createdAt: string;
 }
+
+export interface Visit {
+  id: string;
+  userId: string;
+  userName: string;
+  date: string; // YYYY-MM-DD
+  createdAt: string;
+}

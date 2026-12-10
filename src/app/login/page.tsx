@@ -1,12 +1,15 @@
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { Suspense } from 'react';
 import { useAuth } from '@/context/AuthContext';
 
-export default function LoginPage() {
+function LoginInner() {
   const { login } = useAuth();
   const router = useRouter();
+  const sp = useSearchParams();
+  const next = sp.get('next') || '/dashboard';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [err, setErr] = useState('');
@@ -17,7 +20,7 @@ export default function LoginPage() {
     const r = await login(email, password);
     setLoading(false);
     if (r.error) { setErr(r.error); return; }
-    router.push('/dashboard');
+    router.push(next);
   };
 
   return (
@@ -41,4 +44,8 @@ export default function LoginPage() {
       </div>
     </div>
   );
+}
+
+export default function LoginPage() {
+  return <Suspense fallback={<div className="min-h-[80vh] flex items-center justify-center text-slate-500">Loading...</div>}><LoginInner /></Suspense>;
 }

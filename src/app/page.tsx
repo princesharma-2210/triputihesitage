@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { getDB } from '@/lib/db';
-import { LOCATIONS } from '@/types';
-import { Search, MapPin, Building2, Home, Key, Paintbrush, Wrench, Package, BedDouble, Truck, ShieldCheck, ArrowRight, Star, BadgeCheck, Phone, Users, Hammer } from 'lucide-react';
+import { MapPin, Building2, Home, Key, Paintbrush, Wrench, Package, BedDouble, Truck, ShieldCheck, ArrowRight, Star, BadgeCheck, Phone, Users, Hammer } from 'lucide-react';
+import HeroSearch from '@/components/HeroSearch';
 
 export const dynamic = 'force-dynamic';
 
@@ -46,43 +46,7 @@ export default function HomePage() {
               Buy, sell, rent properties and get all home services in one place. Serving Delhi, Noida, Ghaziabad, Faridabad & Gurugram.
             </p>
 
-            {/* Search Box */}
-            <div className="mt-8 bg-white rounded-2xl shadow-2xl p-3 sm:p-4 max-w-4xl">
-              <form action="/properties" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-                <div>
-                  <label className="text-xs font-semibold text-slate-500 mb-1 block">Looking For</label>
-                  <select name="purpose" className="input !py-2.5">
-                    <option value="BUY">Buy</option>
-                    <option value="RENT">Rent</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="text-xs font-semibold text-slate-500 mb-1 block">Property Type</label>
-                  <select name="type" className="input !py-2.5">
-                    <option value="">All Types</option>
-                    <option value="FLAT">Flat</option>
-                    <option value="HOUSE">House</option>
-                    <option value="PLOT">Plot</option>
-                    <option value="OFFICE">Office</option>
-                    <option value="SHOP">Shop</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="text-xs font-semibold text-slate-500 mb-1 block">City</label>
-                  <select name="location" className="input !py-2.5">
-                    <option value="">All Cities</option>
-                    {LOCATIONS.map(c => <option key={c} value={c}>{c}</option>)}
-                  </select>
-                </div>
-                <div className="sm:col-span-2 lg:col-span-1">
-                  <label className="text-xs font-semibold text-slate-500 mb-1 block">Search</label>
-                  <input name="q" placeholder="Locality, project..." className="input !py-2.5" />
-                </div>
-                <div className="flex items-end">
-                  <button type="submit" className="btn-accent w-full !py-2.5"><Search size={18} /> Search</button>
-                </div>
-              </form>
-            </div>
+            <HeroSearch />
 
             <div className="mt-6 flex flex-wrap gap-3 text-sm">
               <span className="text-slate-400">Popular:</span>

@@ -1,31 +1,21 @@
 'use client';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { Menu, ChevronDown, User, LogOut, LayoutDashboard, Phone, MapPin } from 'lucide-react';
 import { LOCATIONS } from '@/types';
-import logo from './image/logo.png';
-import Image from "next/image";
-
-const navLinks = [
-  { label: 'Buy', href: '/properties?purpose=BUY' },
-  { label: 'Rent', href: '/properties?purpose=RENT' },
-  { label: 'Commercial', href: '/properties?category=COMMERCIAL' },
-  { label: 'Home Interiors', href: '/interiors' },
-  { label: 'Home Services', href: '/services' },
-  { label: 'Materials', href: '/materials' },
-  { label: 'Home Stay', href: '/homestays' },
-];
 
 export default function Navbar() {
   const { user, logout } = useAuth();
   const [open, setOpen] = useState(false);
-  const [showMore, setShowMore] = useState(false);
+  const [drop, setDrop] = useState<string | null>(null);
   const [showUser, setShowUser] = useState(false);
+
+  const toggle = (k: string) => setDrop(d => d === k ? null : k);
 
   return (
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-100 shadow-sm">
-      {/* top strip */}
       <div className="bg-brand-950 text-white text-xs">
         <div className="container-main flex items-center justify-between py-2 gap-2">
           <div className="flex items-center gap-3 overflow-x-auto no-scrollbar">
@@ -34,42 +24,79 @@ export default function Navbar() {
               <Link key={c} href={`/properties?location=${c}`} className="hover:text-accent-400 whitespace-nowrap transition-colors">{c}</Link>
             ))}
           </div>
-          <a href="tel:+919999000001" className="hidden sm:flex items-center gap-1 text-brand-200 hover:text-white whitespace-nowrap"><Phone size={13} /> +91 80106 67756</a>
+          <a href="tel:+918010667756" className="hidden sm:flex items-center gap-1 text-brand-200 hover:text-white whitespace-nowrap"><Phone size={13} /> +91 80106 67756</a>
         </div>
       </div>
 
       <div className="container-main">
-        <div className="flex items-center justify-between h-16 lg:h-18">
+        <div className="flex items-center justify-between h-16">
           <Link href="/" className="flex items-center gap-2 flex-shrink-0">
-            <div className="w-22 h-16 rounded-xxl ">
-  <Image
-    src={logo.src}
-    alt="Logo"
-    className="w-full h-full object-contain"
-  />
-</div>
+            <div className="w-16 h-14 rounded-xl overflow-hidden">
+              <Image src="/logo.png" alt="Tirupati Heritage" width={64} height={56} className="w-full h-full object-contain" />
+            </div>
             <div className="leading-tight">
               <div className="font-display font-extrabold text-lg sm:text-xl text-brand-900 tracking-tight">Tirupati<span className="text-accent-500">Heritage</span></div>
-              <div className="text-[10px] text-slate-500 -mt-0.5 tracking-wide hidden sm:block">संस्कृति  • परम्परा • धरोहर </div>
+              <div className="text-[10px] text-slate-500 -mt-0.5 tracking-wide hidden sm:block">संस्कृति • परम्परा • धरोहर</div>
             </div>
           </Link>
 
-          {/* desktop nav */}
           <nav className="hidden lg:flex items-center gap-1">
-            {navLinks.map(l => (
-              <Link key={l.href} href={l.href} className="px-3 py-2 text-sm font-medium text-slate-700 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition-colors">{l.label}</Link>
-            ))}
+            {/* Residential */}
             <div className="relative">
-              <button onClick={() => setShowMore(!showMore)} className="px-3 py-2 text-sm font-medium text-slate-700 hover:text-brand-700 hover:bg-brand-50 rounded-lg flex items-center gap-1">More <ChevronDown size={15} /></button>
-              {showMore && (
-                <div className="absolute top-full right-0 mt-2 w-52 bg-white rounded-xl shadow-lg border border-slate-100 py-2" onMouseLeave={() => setShowMore(false)}>
-                  <Link href="/shifting" className="block px-4 py-2.5 text-sm hover:bg-slate-50" onClick={() => setShowMore(false)}>Home & Office Shifting</Link>
-                  <Link href="/safety" className="block px-4 py-2.5 text-sm hover:bg-slate-50" onClick={() => setShowMore(false)}>Home Safety Products</Link>
-                  <Link href="/list-property" className="block px-4 py-2.5 text-sm hover:bg-slate-50" onClick={() => setShowMore(false)}>List Your Property</Link>
-                  <Link href="/register-provider" className="block px-4 py-2.5 text-sm hover:bg-slate-50" onClick={() => setShowMore(false)}>Register as Service Provider</Link>
+              <button onClick={() => toggle('res')} className="px-3 py-2 text-sm font-medium text-slate-700 hover:text-brand-700 hover:bg-brand-50 rounded-lg flex items-center gap-1">
+                Residential <ChevronDown size={15} />
+              </button>
+              {drop === 'res' && (
+                <div className="absolute top-full left-0 mt-2 w-44 bg-white rounded-xl shadow-lg border border-slate-100 py-2" onMouseLeave={() => setDrop(null)}>
+                  <Link href="/properties?category=RESIDENTIAL&purpose=BUY" className="block px-4 py-2.5 text-sm hover:bg-slate-50" onClick={() => setDrop(null)}>Buy</Link>
+                  <Link href="/properties?category=RESIDENTIAL&purpose=RENT" className="block px-4 py-2.5 text-sm hover:bg-slate-50" onClick={() => setDrop(null)}>Rent</Link>
+                  <Link href="/list-property" className="block px-4 py-2.5 text-sm hover:bg-slate-50" onClick={() => setDrop(null)}>Sell / List</Link>
                 </div>
               )}
             </div>
+
+            {/* Commercial */}
+            <div className="relative">
+              <button onClick={() => toggle('com')} className="px-3 py-2 text-sm font-medium text-slate-700 hover:text-brand-700 hover:bg-brand-50 rounded-lg flex items-center gap-1">
+                Commercial <ChevronDown size={15} />
+              </button>
+              {drop === 'com' && (
+                <div className="absolute top-full left-0 mt-2 w-44 bg-white rounded-xl shadow-lg border border-slate-100 py-2" onMouseLeave={() => setDrop(null)}>
+                  <Link href="/properties?category=COMMERCIAL&purpose=BUY" className="block px-4 py-2.5 text-sm hover:bg-slate-50" onClick={() => setDrop(null)}>Buy</Link>
+                  <Link href="/properties?category=COMMERCIAL&purpose=RENT" className="block px-4 py-2.5 text-sm hover:bg-slate-50" onClick={() => setDrop(null)}>Rent</Link>
+                  <Link href="/list-property" className="block px-4 py-2.5 text-sm hover:bg-slate-50" onClick={() => setDrop(null)}>Sell / List</Link>
+                </div>
+              )}
+            </div>
+
+            <Link href="/interiors" className="px-3 py-2 text-sm font-medium text-slate-700 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition-colors">Home Interiors</Link>
+            <Link href="/services" className="px-3 py-2 text-sm font-medium text-slate-700 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition-colors">Home Services</Link>
+            <Link href="/materials" className="px-3 py-2 text-sm font-medium text-slate-700 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition-colors">Materials</Link>
+            <Link href="/homestays" className="px-3 py-2 text-sm font-medium text-slate-700 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition-colors">Home Stay</Link>
+
+            {/* All Services */}
+            <div className="relative">
+              <button onClick={() => toggle('all')} className="px-3 py-2 text-sm font-medium text-slate-700 hover:text-brand-700 hover:bg-brand-50 rounded-lg flex items-center gap-1">
+                All Services <ChevronDown size={15} />
+              </button>
+              {drop === 'all' && (
+                <div className="absolute top-full right-0 mt-2 w-56 bg-white rounded-xl shadow-lg border border-slate-100 py-2" onMouseLeave={() => setDrop(null)}>
+                  <Link href="/properties?category=RESIDENTIAL" className="block px-4 py-2.5 text-sm hover:bg-slate-50" onClick={() => setDrop(null)}>Residential (Buy/Rent/Sell)</Link>
+                  <Link href="/properties?category=COMMERCIAL" className="block px-4 py-2.5 text-sm hover:bg-slate-50" onClick={() => setDrop(null)}>Commercial (Buy/Rent/Sell)</Link>
+                  <Link href="/interiors" className="block px-4 py-2.5 text-sm hover:bg-slate-50" onClick={() => setDrop(null)}>Home Interiors</Link>
+                  <Link href="/services" className="block px-4 py-2.5 text-sm hover:bg-slate-50" onClick={() => setDrop(null)}>Home Services</Link>
+                  <Link href="/materials" className="block px-4 py-2.5 text-sm hover:bg-slate-50" onClick={() => setDrop(null)}>Home Materials</Link>
+                  <Link href="/homestays" className="block px-4 py-2.5 text-sm hover:bg-slate-50" onClick={() => setDrop(null)}>Home Stay</Link>
+                  <Link href="/shifting" className="block px-4 py-2.5 text-sm hover:bg-slate-50" onClick={() => setDrop(null)}>Home & Office Shifting</Link>
+                  <Link href="/safety" className="block px-4 py-2.5 text-sm hover:bg-slate-50" onClick={() => setDrop(null)}>Home Safety</Link>
+                  <Link href="/list-property" className="block px-4 py-2.5 text-sm hover:bg-slate-50" onClick={() => setDrop(null)}>List Your Property</Link>
+                  <Link href="/register-provider" className="block px-4 py-2.5 text-sm hover:bg-slate-50" onClick={() => setDrop(null)}>Register as Provider</Link>
+                </div>
+              )}
+            </div>
+
+            {/* Login after all services */}
+            {!user && <Link href="/login" className="ml-2 btn-primary !py-2.5 !px-4 !text-sm">Login</Link>}
           </nav>
 
           <div className="flex items-center gap-2 sm:gap-3">
@@ -96,24 +123,33 @@ export default function Navbar() {
                 )}
               </div>
             ) : (
-              <Link href="/login" className="btn-primary !py-2.5 !px-4 !text-sm">Login</Link>
+              <Link href="/login" className="lg:hidden btn-primary !py-2.5 !px-4 !text-sm">Login</Link>
             )}
             <button onClick={() => setOpen(!open)} className="lg:hidden p-2 rounded-lg hover:bg-slate-100"><Menu size={22} /></button>
           </div>
         </div>
       </div>
 
-      {/* mobile menu */}
       {open && (
-        <div className="lg:hidden border-t border-slate-100 bg-white">
+        <div className="lg:hidden border-t border-slate-100 bg-white max-h-[80vh] overflow-y-auto">
           <div className="container-main py-4 space-y-1">
-            {navLinks.map(l => (
-              <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="block px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-brand-50 rounded-lg">{l.label}</Link>
-            ))}
+            <p className="px-3 pt-1 pb-1 text-xs font-semibold text-slate-400 uppercase">Residential</p>
+            <Link href="/properties?category=RESIDENTIAL&purpose=BUY" onClick={() => setOpen(false)} className="block px-3 py-2 text-sm text-slate-700 hover:bg-brand-50 rounded-lg">Buy</Link>
+            <Link href="/properties?category=RESIDENTIAL&purpose=RENT" onClick={() => setOpen(false)} className="block px-3 py-2 text-sm text-slate-700 hover:bg-brand-50 rounded-lg">Rent</Link>
+            <Link href="/list-property" onClick={() => setOpen(false)} className="block px-3 py-2 text-sm text-slate-700 hover:bg-brand-50 rounded-lg">Sell / List</Link>
+            <p className="px-3 pt-3 pb-1 text-xs font-semibold text-slate-400 uppercase">Commercial</p>
+            <Link href="/properties?category=COMMERCIAL&purpose=BUY" onClick={() => setOpen(false)} className="block px-3 py-2 text-sm text-slate-700 hover:bg-brand-50 rounded-lg">Buy</Link>
+            <Link href="/properties?category=COMMERCIAL&purpose=RENT" onClick={() => setOpen(false)} className="block px-3 py-2 text-sm text-slate-700 hover:bg-brand-50 rounded-lg">Rent</Link>
+            <p className="px-3 pt-3 pb-1 text-xs font-semibold text-slate-400 uppercase">All Services</p>
+            <Link href="/interiors" onClick={() => setOpen(false)} className="block px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-brand-50 rounded-lg">Home Interiors</Link>
+            <Link href="/services" onClick={() => setOpen(false)} className="block px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-brand-50 rounded-lg">Home Services</Link>
+            <Link href="/materials" onClick={() => setOpen(false)} className="block px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-brand-50 rounded-lg">Home Materials</Link>
+            <Link href="/homestays" onClick={() => setOpen(false)} className="block px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-brand-50 rounded-lg">Home Stay</Link>
             <Link href="/shifting" onClick={() => setOpen(false)} className="block px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-brand-50 rounded-lg">Home & Office Shifting</Link>
             <Link href="/safety" onClick={() => setOpen(false)} className="block px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-brand-50 rounded-lg">Home Safety</Link>
             <Link href="/list-property" onClick={() => setOpen(false)} className="block px-3 py-2.5 text-sm font-semibold text-accent-600 hover:bg-accent-50 rounded-lg">+ Post Property Free</Link>
             <Link href="/register-provider" onClick={() => setOpen(false)} className="block px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-brand-50 rounded-lg">Register as Service Provider</Link>
+            {!user && <Link href="/login" onClick={() => setOpen(false)} className="block mt-2 btn-primary !py-2.5 text-center">Login</Link>}
           </div>
         </div>
       )}

@@ -4,6 +4,7 @@ import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import AuthGate from "@/components/AuthGate";
 
 const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-dm", weight: ["400","500","600","700"] });
 const plusJakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-display", weight: ["500","600","700","800"] });
@@ -18,9 +19,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body className={`${dmSans.variable} ${plusJakarta.variable} font-sans`}>
         <AuthProvider>
-          <Navbar />
-          <main className="min-h-screen">{children}</main>
-          <Footer />
+          <AuthGate>
+            <Navbar />
+            <main className="min-h-screen">{children}</main>
+            <Footer />
+          </AuthGate>
         </AuthProvider>
       </body>
     </html>
