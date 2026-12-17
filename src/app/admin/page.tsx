@@ -2,13 +2,13 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
-import { Booking, Inquiry, ListingRequest, Order, Property, ServiceProvider } from '@/types';
+import { Booking, Inquiry, ListingRequest, Order, Property, ServiceProvider, Subscription, Lead } from '@/types';
 import { LOCATIONS } from '@/types';
-import { Users, Building2, Calendar, Package, MessageSquare, UserCheck, ClipboardList, Shield, Plus, Trash2, Pencil } from 'lucide-react';
+import { Users, Building2, Calendar, Package, MessageSquare, UserCheck, ClipboardList, Shield, Plus, Trash2, Pencil, Crown, Target } from 'lucide-react';
 
 type UserRow = { id:string; name:string; email:string; phone:string; role:string; status:string; createdAt:string };
 
-const emptyProp = { title:'', purpose:'BUY', category:'RESIDENTIAL', type:'FLAT', location:'Delhi', locality:'', price:'', priceLabel:'', bedrooms:'', bathrooms:'', area:'', furnished:'', description:'', ownerName:'', ownerPhone:'', image:'' };
+const emptyProp = { title:'', purpose:'BUY', category:'RESIDENTIAL', type:'FLAT', location:'Delhi', locality:'', price:'', priceLabel:'', bedrooms:'', bathrooms:'', area:'', furnished:'', constructionStatus:'READY_TO_MOVE', postedByType:'OWNER', description:'', ownerName:'', ownerPhone:'', image:'' };
 
 export default function AdminPage() {
   const { user, loading } = useAuth();
@@ -23,6 +23,8 @@ export default function AdminPage() {
   const [inquiries, setInquiries] = useState<Inquiry[]>([]);
   const [providers, setProviders] = useState<ServiceProvider[]>([]);
   const [listings, setListings] = useState<ListingRequest[]>([]);
+  const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
+  const [leads, setLeads] = useState<Lead[]>([]);
   const [err, setErr] = useState('');
   const [showPropForm, setShowPropForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -33,7 +35,7 @@ export default function AdminPage() {
   const loadAll = async () => {
     setErr('');
     try {
-      const [s, u, p, b, o, i, pr, l] = await Promise.all([
+      const [s, u, p, b, o, i, pr, l, subs] = await Promise.all([
         fetch('/api/admin/stats').then(r=>r.json()),
         fetch('/api/admin/users').then(r=>r.json()),
         fetch('/api/properties').then(r=>r.json()),
@@ -42,10 +44,11 @@ export default function AdminPage() {
         fetch('/api/inquiries').then(r=>r.json()),
         fetch('/api/providers').then(r=>r.json()),
         fetch('/api/listings').then(r=>r.json()),
+        fetch('/api/subscriptions').then(r=>r.json()),
       ]);
       if (s.error) throw new Error(s.error);
       setStats(s.stats); setVisitsByDate(s.visitsByDate || []); setRecentUsers(s.recentUsers || []);
-      setUsers(u.users||[]); setProperties(p.properties||[]); setBookings(b.bookings||[]); setOrders(o.orders||[]); setInquiries(i.inquiries||[]); setProviders(pr.providers||[]); setListings(l.listings||[]);
+      setUsers(u.users||[]); setProperties(p.properties||[]); setBookings(b.bookings||[]); setOrders(o.orders||[]); setInquiries(i.inquiries||[]); setProviders(pr.providers||[]); setListings(l.listings||[]); setSubscriptions(subs.subscriptions||[]); setLeads(subs.leads||[]);
     } catch (e: unknown) { const m = e instanceof Error ? e.message : 'Failed to load admin data'; setErr(m); }
   };
 
@@ -76,7 +79,7 @@ export default function AdminPage() {
   };
   const startEdit = (p: Property) => {
     setEditingId(p.id);
-    setPropForm({ title:p.title, purpose:p.purpose, category:p.category, type:p.type, location:p.location, locality:p.locality, price:String(p.price), priceLabel:p.priceLabel, bedrooms:p.bedrooms?String(p.bedrooms):'', bathrooms:p.bathrooms?String(p.bathrooms):'', area:String(p.area), furnished:p.furnished||'', description:p.description, ownerName:p.ownerName, ownerPhone:p.ownerPhone, image:(p.images&&p.images[0])||'' });
+    setPropForm({ title:p.title, purpose:p.purpose, category:p.category, type:p.type, location:p.location, locality:p.locality, price:String(p.price), priceLabel:p.priceLabel, bedrooms:p.bedrooms?String(p.bedrooms):'', bathrooms:p.bathrooms?String(p.bathrooms):'', area:String(p.area), furnished:p.furnished||'', constructionStatus:p.constructionStatus||'READY_TO_MOVE', postedByType:p.postedByType||'OWNER', description:p.description, ownerName:p.ownerName, ownerPhone:p.ownerPhone, image:(p.images&&p.images[0])||'' });
     setShowPropForm(true); setTab('properties');
   };
   const createUser = async (e: React.FormEvent) => {
@@ -106,6 +109,8 @@ export default function AdminPage() {
     { key:'inquiries', label:'Inquiries', icon: MessageSquare },
     { key:'providers', label:'Providers', icon: UserCheck },
     { key:'listings', label:'Listings', icon: ClipboardList },
+    { key:'subscriptions', label:'Subscriptions', icon: Crown },
+    { key:'leads', label:'Leads', icon: Target },
     { key:'users', label:'Users', icon: Users },
   ];
   const maxVisit = Math.max(1, ...visitsByDate.map(v=>v.count));
@@ -209,6 +214,8 @@ export default function AdminPage() {
                 <input className="input" placeholder="Bedrooms" type="number" value={propForm.bedrooms} onChange={e=>setPropForm({...propForm,bedrooms:e.target.value})} />
                 <input className="input" placeholder="Bathrooms" type="number" value={propForm.bathrooms} onChange={e=>setPropForm({...propForm,bathrooms:e.target.value})} />
                 <select className="input" value={propForm.furnished} onChange={e=>setPropForm({...propForm,furnished:e.target.value})}><option value="">Furnished status</option><option>Furnished</option><option>Semi-Furnished</option><option>Unfurnished</option></select>
+                <select className="input" value={propForm.constructionStatus} onChange={e=>setPropForm({...propForm,constructionStatus:e.target.value})}><option value="READY_TO_MOVE">Ready to Move</option><option value="UNDER_CONSTRUCTION">Under Construction</option><option value="NEW_LAUNCH">New Launch</option></select>
+                <select className="input" value={propForm.postedByType} onChange={e=>setPropForm({...propForm,postedByType:e.target.value})}><option value="OWNER">Owner</option><option value="BUILDER">Builder</option><option value="DEALER">Dealer</option></select>
                 <input className="input" placeholder="Owner name" value={propForm.ownerName} onChange={e=>setPropForm({...propForm,ownerName:e.target.value})} />
                 <input className="input" placeholder="Owner phone" value={propForm.ownerPhone} onChange={e=>setPropForm({...propForm,ownerPhone:e.target.value})} />
                 <input className="input sm:col-span-2" placeholder="Image URL" value={propForm.image} onChange={e=>setPropForm({...propForm,image:e.target.value})} />
@@ -343,6 +350,61 @@ export default function AdminPage() {
                 ))}</tbody>
               </table>
               {listings.length===0 && <div className="p-6 text-sm text-slate-500">No listing requests.</div>}
+            </div>
+          </div>
+        )}
+
+        {tab === 'subscriptions' && (
+          <div className="space-y-4">
+            <div className="bg-white rounded-2xl border border-slate-100 shadow-card overflow-hidden">
+              <div className="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                <span className="font-semibold">Subscriptions ({subscriptions.length})</span>
+                <span className="text-xs text-slate-500">Lead priority: PLATINUM → DIAMOND → GOLD</span>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm min-w-[820px]">
+                  <thead className="bg-slate-50 text-slate-600"><tr><th className="text-left p-3">Partner</th><th className="text-left p-3">Plan</th><th className="text-left p-3">Service</th><th className="text-left p-3">City</th><th className="text-left p-3">Phone</th><th className="text-left p-3">Status</th><th className="text-left p-3">Action</th></tr></thead>
+                  <tbody>{subscriptions.map(sub => (
+                    <tr key={sub.id} className="border-t border-slate-100">
+                      <td className="p-3 font-medium">{sub.userName}<div className="text-xs text-slate-500">{new Date(sub.createdAt).toLocaleDateString('en-IN')}</div></td>
+                      <td className="p-3"><span className={`badge ${sub.plan==='PLATINUM'?'bg-violet-100 text-violet-800':sub.plan==='DIAMOND'?'bg-sky-100 text-sky-800':'bg-amber-100 text-amber-800'}`}>{sub.plan}</span></td>
+                      <td className="p-3">{sub.service}</td><td className="p-3">{sub.location}</td><td className="p-3">{sub.phone}</td>
+                      <td className="p-3"><span className={`badge ${sub.active?'bg-emerald-100 text-emerald-800':'bg-slate-100 text-slate-600'}`}>{sub.active ? 'ACTIVE' : 'INACTIVE'}</span></td>
+                      <td className="p-3"><button onClick={()=>patch('/api/subscriptions',{id:sub.id,active:!sub.active})} className="text-brand-700 hover:underline text-xs font-medium">{sub.active ? 'Deactivate' : 'Activate'}</button></td>
+                    </tr>
+                  ))}</tbody>
+                </table>
+                {subscriptions.length===0 && <div className="p-6 text-sm text-slate-500">No subscriptions yet.</div>}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {tab === 'leads' && (
+          <div className="space-y-4">
+            <div className="bg-white rounded-2xl border border-slate-100 shadow-card overflow-hidden">
+              <div className="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                <span className="font-semibold">Assigned Leads ({leads.length})</span>
+                <span className="text-xs text-slate-500">Customer details routed by subscription priority</span>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm min-w-[900px]">
+                  <thead className="bg-slate-50 text-slate-600"><tr><th className="text-left p-3">Property</th><th className="text-left p-3">Customer</th><th className="text-left p-3">Assigned To</th><th className="text-left p-3">Plan</th><th className="text-left p-3">Date</th><th className="text-left p-3">Status</th></tr></thead>
+                  <tbody>{leads.map(ld => (
+                    <tr key={ld.id} className="border-t border-slate-100">
+                      <td className="p-3 font-medium">{ld.propertyTitle}<div className="text-xs text-slate-500">{ld.propertyId}</div></td>
+                      <td className="p-3">{ld.customerName}<div className="text-xs text-slate-500">{ld.customerPhone}{ld.customerEmail ? ` • ${ld.customerEmail}` : ''}</div></td>
+                      <td className="p-3">{ld.assignedToName}</td>
+                      <td className="p-3"><span className={`badge ${ld.plan==='PLATINUM'?'bg-violet-100 text-violet-800':ld.plan==='DIAMOND'?'bg-sky-100 text-sky-800':'bg-amber-100 text-amber-800'}`}>{ld.plan}</span></td>
+                      <td className="p-3 text-xs text-slate-500">{new Date(ld.createdAt).toLocaleString('en-IN')}</td>
+                      <td className="p-3"><select className="border border-slate-200 rounded-lg px-2 py-1 text-xs" value={ld.status} onChange={e=>patch('/api/inquiries',{leadId:ld.id,status:e.target.value})}>
+                        {['NEW','CONTACTED','CLOSED'].map(s=><option key={s} value={s}>{s}</option>)}
+                      </select></td>
+                    </tr>
+                  ))}</tbody>
+                </table>
+                {leads.length===0 && <div className="p-6 text-sm text-slate-500">No leads yet. Leads appear when a customer submits a property inquiry.</div>}
+              </div>
             </div>
           </div>
         )}

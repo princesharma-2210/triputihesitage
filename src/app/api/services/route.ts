@@ -8,8 +8,8 @@ export async function GET(req: NextRequest) {
   const category = searchParams.get('category');
   const location = searchParams.get('location');
   const q = searchParams.get('q')?.toLowerCase();
-  if (category) items = items.filter(s => s.category === category);
+  if (category) items = items.filter(s => s.category.toLowerCase() === category.toLowerCase());
   if (location) items = items.filter(s => s.location === location || s.location === 'All');
-  if (q) items = items.filter(s => [s.name, s.category, s.description, s.providerName].join(' ').toLowerCase().includes(q));
+  if (q) items = items.filter(s => [s.name, s.category, s.description, s.providerName, s.location].join(' ').toLowerCase().includes(q));
   return NextResponse.json({ services: items });
 }

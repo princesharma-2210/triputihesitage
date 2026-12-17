@@ -1,28 +1,38 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, Suspense } from 'react';
 import Image from 'next/image';
+import { useSearchParams } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { LOCATIONS, SafetyProduct } from '@/types';
 import { Star, X, ShieldCheck } from 'lucide-react';
 
 const CATS = ['Fire Safety','CCTV & Security','Door Locks','Alarms','Safety Gear'];
 
-export default function SafetyPage() {
+function SafetyInner() {
   const { user } = useAuth();
+  const sp = useSearchParams();
   const [items, setItems] = useState<SafetyProduct[]>([]);
   const [loading, setLoading] = useState(true);
-  const [category, setCategory] = useState('');
+  const [category, setCategory] = useState(sp.get('category') || '');
+  const [q, setQ] = useState(sp.get('q') || '');
+  const [min, setMin] = useState(sp.get('min') || '');
+  const [max, setMax] = useState(sp.get('max') || '');
   const [buyItem, setBuyItem] = useState<SafetyProduct | null>(null);
   const [form, setForm] = useState({ name:'', phone:'', address:'', location:'Delhi', qty:1 });
   const [msg, setMsg] = useState(''); const [err, setErr] = useState(''); const [sending, setSending] = useState(false);
 
-  useEffect(() => { (async () => {
+  const load = async () => {
     setLoading(true);
     const params = new URLSearchParams();
     if (category) params.set('category', category);
+    if (q) params.set('q', q);
+    if (min) params.set('min', min);
+    if (max) params.set('max', max);
     const r = await fetch('/api/safety?' + params.toString());
     const d = await r.json(); setItems(d.products || []); setLoading(false);
-  })(); }, [category]);
+  };
+  useEffect(() => { setCategory(sp.get('category')||''); setQ(sp.get('q')||''); setMin(sp.get('min')||''); setMax(sp.get('max')||''); }, [sp]);
+  useEffect(() => { load(); /* eslint-disable-next-line */ }, [category, min, max, sp]);
   useEffect(() => { if (user) setForm(f => ({ ...f, name: user.name, phone: user.phone || '' })); }, [user]);
 
   const submit = async (e: React.FormEvent) => {
@@ -48,11 +58,15 @@ export default function SafetyPage() {
         </div>
       </div>
       <div className="container-main py-8">
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-card p-4 mb-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="bg-white rounded-2xl border border-slate-100 shadow-card p-4 mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <input className="input" placeholder="Search product..." value={q} onChange={e=>setQ(e.target.value)} />
           <select className="input" value={category} onChange={e=>setCategory(e.target.value)}><option value="">All Categories</option>{CATS.map(c=><option key={c} value={c}>{c}</option>)}</select>
-          <div className="sm:col-span-2 flex items-center text-sm text-slate-500">Showing {items.length} products</div>
+          <input className="input" type="number" placeholder="Min ₹" value={min} onChange={e=>setMin(e.target.value)} />
+          <input className="input" type="number" placeholder="Max ₹" value={max} onChange={e=>setMax(e.target.value)} />
+          <button onClick={load} className="btn-primary !py-2.5">Search</button>
         </div>
-        {loading ? <div className="text-slate-500 py-10 text-center">Loading...</div> : (
+        <p className="text-sm text-slate-500 mb-4">{items.length} products found</p>
+        {loading ? <div className="text-slate-500 py-10 text-center">Loading...</div> : items.length === 0 ? <div className="bg-white rounded-2xl p-10 text-center border border-slate-100 text-slate-500">No products found. Try another filter.</div> : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {items.map(p => (
               <div key={p.id} className="card overflow-hidden">
@@ -101,4 +115,8 @@ export default function SafetyPage() {
       )}
     </div>
   );
+}
+
+export default function SafetyPage() {
+  return <Suspense fallback={<div className="container-main py-20 text-center">Loading...</div>}><SafetyInner /></Suspense>;
 }

@@ -3,6 +3,7 @@ import Image from 'next/image';
 import { getDB } from '@/lib/db';
 import { MapPin, Building2, Home, Key, Paintbrush, Wrench, Package, BedDouble, Truck, ShieldCheck, ArrowRight, Star, BadgeCheck, Phone, Users, Hammer } from 'lucide-react';
 import HeroSearch from '@/components/HeroSearch';
+import SubscriptionPlans from '@/components/SubscriptionPlans';
 
 export const dynamic = 'force-dynamic';
 
@@ -262,6 +263,8 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <SubscriptionPlans />
 
       {/* WHY CHOOSE US */}
       <section className="bg-slate-50 py-12 sm:py-16 border-y border-slate-100">

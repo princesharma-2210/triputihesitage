@@ -2,8 +2,8 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
-import { Booking, Order, Inquiry, Property } from '@/types';
-import { Package, Calendar, MessageSquare, Home, LogOut, LayoutDashboard } from 'lucide-react';
+import { Booking, Order, Inquiry, Property, Lead, Subscription } from '@/types';
+import { Package, Calendar, MessageSquare, Home, LogOut, LayoutDashboard, Crown, Target } from 'lucide-react';
 
 export default function DashboardPage() {
   const { user, loading, logout } = useAuth();
@@ -11,20 +11,25 @@ export default function DashboardPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [inquiries, setInquiries] = useState<Inquiry[]>([]);
   const [myProps, setMyProps] = useState<Property[]>([]);
-  const [tab, setTab] = useState<'bookings'|'orders'|'inquiries'|'properties'>('bookings');
+  const [leads, setLeads] = useState<Lead[]>([]);
+  const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
+  const [tab, setTab] = useState<'bookings'|'orders'|'inquiries'|'properties'|'leads'>('bookings');
 
   useEffect(() => {
     if (!user) return;
     (async () => {
-      const [b, o, i, p] = await Promise.all([
+      const [b, o, i, p, sub] = await Promise.all([
         fetch('/api/bookings').then(r=>r.json()).catch(()=>({bookings:[]})),
         fetch('/api/orders').then(r=>r.json()).catch(()=>({orders:[]})),
         fetch('/api/inquiries').then(r=>r.json()).catch(()=>({inquiries:[]})),
         fetch('/api/properties').then(r=>r.json()).catch(()=>({properties:[]})),
+        fetch('/api/subscriptions').then(r=>r.json()).catch(()=>({subscriptions:[], leads:[]})),
       ]);
       setBookings(b.bookings || []);
       setOrders(o.orders || []);
       setInquiries(i.inquiries || []);
+      setLeads(sub.leads || []);
+      setSubscriptions(sub.subscriptions || []);
       setMyProps((p.properties || []).filter((x: Property) => x.postedBy === user.id));
     })();
   }, [user]);
@@ -37,6 +42,7 @@ export default function DashboardPage() {
     { key: 'orders', label: 'Orders', icon: Package, count: orders.length },
     { key: 'inquiries', label: 'Inquiries', icon: MessageSquare, count: inquiries.length },
     { key: 'properties', label: 'My Properties', icon: Home, count: myProps.length },
+    { key: 'leads', label: 'Leads', icon: Target, count: leads.length },
   ] as const;
 
   return (
@@ -130,6 +136,36 @@ export default function DashboardPage() {
                       <span className="badge bg-slate-100 text-slate-700">{p.status}</span>
                     </div>
                   </Link>
+                ))}</div>
+              )}
+            </div>
+          )}
+          {tab === 'leads' && (
+            <div>
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <h2 className="font-display text-lg font-bold">Assigned Leads</h2>
+                <div className="flex items-center gap-2 text-xs">
+                  <Crown size={14} className="text-amber-500" />
+                  {subscriptions.filter(x=>x.active).length > 0 ? (
+                    <span>Active plan: {subscriptions.filter(x=>x.active).map(x=>x.plan).join(', ')}</span>
+                  ) : (
+                    <Link href="/#subscriptions" className="text-brand-600 font-medium">Subscribe to receive leads</Link>
+                  )}
+                </div>
+              </div>
+              {leads.length === 0 ? <p className="text-slate-500 text-sm">No leads assigned yet. Subscribe to a plan and leads will be routed to you by priority.</p> : (
+                <div className="space-y-3">{leads.map(l => (
+                  <div key={l.id} className="border border-slate-100 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                      <p className="font-semibold text-slate-900">{l.propertyTitle || l.propertyId}</p>
+                      <p className="text-sm text-slate-500">{l.customerName} • {l.customerPhone}{l.customerEmail ? ` • ${l.customerEmail}` : ''}</p>
+                      <p className="text-xs text-slate-400 mt-1">{new Date(l.createdAt).toLocaleString('en-IN')}</p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className={`badge ${l.plan==='PLATINUM'?'bg-violet-100 text-violet-800':l.plan==='DIAMOND'?'bg-sky-100 text-sky-800':'bg-amber-100 text-amber-800'}`}>{l.plan}</span>
+                      <span className="badge bg-slate-100 text-slate-700">{l.status}</span>
+                    </div>
+                  </div>
                 ))}</div>
               )}
             </div>

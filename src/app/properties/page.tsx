@@ -18,6 +18,14 @@ function PropertiesInner() {
     type: sp.get('type') || '',
     location: sp.get('location') || '',
     q: sp.get('q') || '',
+    locality: sp.get('locality') || '',
+    min: sp.get('min') || '',
+    max: sp.get('max') || '',
+    postedBy: sp.get('postedBy') || '',
+    minArea: sp.get('minArea') || '',
+    maxArea: sp.get('maxArea') || '',
+    constructionStatus: sp.get('constructionStatus') || '',
+    furnished: sp.get('furnished') || '',
   });
 
   useEffect(() => {
@@ -27,6 +35,14 @@ function PropertiesInner() {
       type: sp.get('type') || '',
       location: sp.get('location') || '',
       q: sp.get('q') || '',
+      locality: sp.get('locality') || '',
+      min: sp.get('min') || '',
+      max: sp.get('max') || '',
+      postedBy: sp.get('postedBy') || '',
+      minArea: sp.get('minArea') || '',
+      maxArea: sp.get('maxArea') || '',
+      constructionStatus: sp.get('constructionStatus') || '',
+      furnished: sp.get('furnished') || '',
     });
   }, [sp]);
 
@@ -35,8 +51,7 @@ function PropertiesInner() {
       setLoading(true);
       const params = new URLSearchParams();
       Object.entries(filters).forEach(([k,v]) => { if (v) params.set(k, v); });
-      // also read from current sp for initial load
-      ['purpose','category','type','location','q'].forEach(k => { const v = sp.get(k); if (v && !params.get(k)) params.set(k,v); });
+      ['purpose','category','type','location','q','locality','min','max','postedBy','minArea','maxArea','constructionStatus','furnished'].forEach(k => { const v = sp.get(k); if (v && !params.get(k)) params.set(k,v); });
       const r = await fetch('/api/properties?' + params.toString());
       const d = await r.json();
       setItems(d.properties || []);
@@ -52,10 +67,9 @@ function PropertiesInner() {
     router.push('/properties?' + params.toString());
     setShowFilters(false);
   };
-
   const clear = () => {
-    setFilters({ purpose:'', category:'', type:'', location:'', q:'' });
-    router.push('/properties');
+    const empty = { purpose:'', category:'', type:'', location:'', q:'', locality:'', min:'', max:'', postedBy:'', minArea:'', maxArea:'', constructionStatus:'', furnished:'' };
+    setFilters(empty); router.push('/properties');
   };
 
   const FilterBlock = () => (
@@ -64,51 +78,36 @@ function PropertiesInner() {
         <label className="label">Search</label>
         <div className="relative">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input className="input !pl-9" placeholder="Locality, project..." value={filters.q} onChange={e=>setFilters({...filters,q:e.target.value})} />
+          <input className="input !pl-9" placeholder="Project, keyword..." value={filters.q} onChange={e=>setFilters({...filters,q:e.target.value})} />
+        </div>
+      </div>
+      <div><label className="label">Purpose</label><select className="input" value={filters.purpose} onChange={e=>setFilters({...filters,purpose:e.target.value})}><option value="">Buy & Rent</option><option value="BUY">Buy</option><option value="RENT">Rent</option></select></div>
+      <div><label className="label">Category</label><select className="input" value={filters.category} onChange={e=>setFilters({...filters,category:e.target.value})}><option value="">All</option><option value="RESIDENTIAL">Residential</option><option value="COMMERCIAL">Commercial</option></select></div>
+      <div><label className="label">Property Type</label><select className="input" value={filters.type} onChange={e=>setFilters({...filters,type:e.target.value})}><option value="">All Types</option><option value="FLAT">Flat</option><option value="HOUSE">House</option><option value="PLOT">Plot</option><option value="OFFICE">Office</option><option value="SHOP">Shop</option><option value="COMMERCIAL">Commercial</option></select></div>
+      <div><label className="label">City</label><select className="input" value={filters.location} onChange={e=>setFilters({...filters,location:e.target.value})}><option value="">All Cities</option>{LOCATIONS.map(c => <option key={c} value={c}>{c}</option>)}</select></div>
+      <div><label className="label">Locality</label><input className="input" placeholder="e.g. Dwarka, Sector 62" value={filters.locality} onChange={e=>setFilters({...filters,locality:e.target.value})} /></div>
+      <div>
+        <label className="label">Budget</label>
+        <div className="grid grid-cols-2 gap-2">
+          <input className="input" type="number" placeholder="Min ₹" value={filters.min} onChange={e=>setFilters({...filters,min:e.target.value})} />
+          <input className="input" type="number" placeholder="Max ₹" value={filters.max} onChange={e=>setFilters({...filters,max:e.target.value})} />
         </div>
       </div>
       <div>
-        <label className="label">Purpose</label>
-        <select className="input" value={filters.purpose} onChange={e=>setFilters({...filters,purpose:e.target.value})}>
-          <option value="">Buy & Rent</option>
-          <option value="BUY">Buy</option>
-          <option value="RENT">Rent</option>
-        </select>
+        <label className="label">Area (sq.ft)</label>
+        <div className="grid grid-cols-2 gap-2">
+          <input className="input" type="number" placeholder="Min" value={filters.minArea} onChange={e=>setFilters({...filters,minArea:e.target.value})} />
+          <input className="input" type="number" placeholder="Max" value={filters.maxArea} onChange={e=>setFilters({...filters,maxArea:e.target.value})} />
+        </div>
       </div>
-      <div>
-        <label className="label">Category</label>
-        <select className="input" value={filters.category} onChange={e=>setFilters({...filters,category:e.target.value})}>
-          <option value="">All</option>
-          <option value="RESIDENTIAL">Residential</option>
-          <option value="COMMERCIAL">Commercial</option>
-        </select>
-      </div>
-      <div>
-        <label className="label">Property Type</label>
-        <select className="input" value={filters.type} onChange={e=>setFilters({...filters,type:e.target.value})}>
-          <option value="">All Types</option>
-          <option value="FLAT">Flat</option>
-          <option value="HOUSE">House</option>
-          <option value="PLOT">Plot</option>
-          <option value="OFFICE">Office</option>
-          <option value="SHOP">Shop</option>
-        </select>
-      </div>
-      <div>
-        <label className="label">City</label>
-        <select className="input" value={filters.location} onChange={e=>setFilters({...filters,location:e.target.value})}>
-          <option value="">All Cities</option>
-          {LOCATIONS.map(c => <option key={c} value={c}>{c}</option>)}
-        </select>
-      </div>
-      <div className="flex gap-2">
-        <button onClick={apply} className="btn-primary flex-1 !py-2.5">Apply</button>
-        <button onClick={clear} className="btn-outline !py-2.5 !px-4">Clear</button>
-      </div>
+      <div><label className="label">Posted By</label><select className="input" value={filters.postedBy} onChange={e=>setFilters({...filters,postedBy:e.target.value})}><option value="">All</option><option value="OWNER">Owner</option><option value="BUILDER">Builder</option><option value="DEALER">Dealer</option></select></div>
+      <div><label className="label">Construction Status</label><select className="input" value={filters.constructionStatus} onChange={e=>setFilters({...filters,constructionStatus:e.target.value})}><option value="">Any</option><option value="READY_TO_MOVE">Ready to Move</option><option value="UNDER_CONSTRUCTION">Under Construction</option><option value="NEW_LAUNCH">New Launch</option></select></div>
+      <div><label className="label">Furnishing</label><select className="input" value={filters.furnished} onChange={e=>setFilters({...filters,furnished:e.target.value})}><option value="">Any</option><option value="Furnished">Furnished</option><option value="Semi-Furnished">Semi-Furnished</option><option value="Unfurnished">Unfurnished</option></select></div>
+      <div className="flex gap-2"><button onClick={apply} className="btn-primary flex-1 !py-2.5">Apply</button><button onClick={clear} className="btn-outline !py-2.5 !px-4">Clear</button></div>
     </div>
   );
 
-  const activeFilters = [filters.purpose, filters.category, filters.type, filters.location, filters.q].filter(Boolean);
+  const activeFilters = Object.values(filters).filter(Boolean);
 
   return (
     <div className="bg-slate-50 min-h-screen">
@@ -118,15 +117,12 @@ function PropertiesInner() {
           <p className="text-slate-500 text-sm mt-1">Find flats, houses, plots and commercial spaces across {LOCATIONS.join(', ')}.</p>
         </div>
       </div>
-
       <div className="container-main py-6">
         <div className="flex items-center justify-between gap-3 mb-4 lg:hidden">
           <button onClick={() => setShowFilters(true)} className="btn-outline !py-2.5 !px-4 !text-sm"><SlidersHorizontal size={16} /> Filters {activeFilters.length > 0 && <span className="bg-brand-600 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">{activeFilters.length}</span>}</button>
           <p className="text-sm text-slate-500">{items.length} properties</p>
         </div>
-
         <div className="flex gap-6">
-          {/* desktop sidebar */}
           <aside className="hidden lg:block w-72 flex-shrink-0">
             <div className="bg-white rounded-2xl border border-slate-100 shadow-card p-5 sticky top-24">
               <div className="flex items-center justify-between mb-4">
@@ -136,17 +132,12 @@ function PropertiesInner() {
               <FilterBlock />
             </div>
           </aside>
-
-          {/* results */}
           <div className="flex-1 min-w-0">
             <div className="hidden lg:flex items-center justify-between mb-4">
               <p className="text-sm text-slate-600"><span className="font-semibold text-slate-900">{items.length}</span> properties found</p>
             </div>
-
             {loading ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
-                {[1,2,3,4,5,6].map(i => <div key={i} className="bg-white rounded-2xl h-80 animate-pulse border border-slate-100" />)}
-              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">{[1,2,3,4,5,6].map(i => <div key={i} className="bg-white rounded-2xl h-80 animate-pulse border border-slate-100" />)}</div>
             ) : items.length === 0 ? (
               <div className="bg-white rounded-2xl border border-slate-100 p-10 text-center">
                 <div className="text-5xl mb-3">🏠</div>
@@ -187,7 +178,6 @@ function PropertiesInner() {
         </div>
       </div>
 
-      {/* mobile filters drawer */}
       {showFilters && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 bg-black/40" onClick={() => setShowFilters(false)} />

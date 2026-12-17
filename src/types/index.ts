@@ -35,6 +35,8 @@ export interface Property {
   bathrooms?: number;
   area: number; // sq ft
   furnished?: 'Furnished' | 'Semi-Furnished' | 'Unfurnished';
+  constructionStatus?: 'READY_TO_MOVE' | 'UNDER_CONSTRUCTION' | 'NEW_LAUNCH';
+  postedByType?: 'OWNER' | 'BUILDER' | 'DEALER';
   description: string;
   amenities: string[];
   images: string[];
@@ -50,7 +52,7 @@ export interface Property {
 export interface InteriorService {
   id: string;
   title: string;
-  category: 'Full Home' | 'Modular Kitchen' | 'Living Room' | 'Bedroom' | 'Bathroom' | 'Office Interior';
+  category: string;
   priceRange: string;
   description: string;
   image: string;
@@ -209,3 +211,33 @@ export interface Visit {
   date: string; // YYYY-MM-DD
   createdAt: string;
 }
+
+export type PlanName = 'PLATINUM' | 'DIAMOND' | 'GOLD';
+
+export interface Subscription {
+  id: string;
+  userId: string;
+  userName: string;
+  phone: string;
+  plan: PlanName;
+  service: string; // service category
+  location: Location | 'All';
+  active: boolean;
+  createdAt: string;
+}
+
+export interface Lead {
+  id: string;
+  inquiryId: string;
+  propertyId: string;
+  propertyTitle: string;
+  customerName: string;
+  customerPhone: string;
+  customerEmail: string;
+  assignedToUserId: string;
+  assignedToName: string;
+  plan: PlanName;
+  createdAt: string;
+  status: 'NEW' | 'CONTACTED' | 'CLOSED';
+}
+

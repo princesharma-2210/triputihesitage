@@ -1,26 +1,40 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, Suspense } from 'react';
 import Image from 'next/image';
+import { useSearchParams } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { LOCATIONS, HomeStay } from '@/types';
 import { Star, MapPin, Users, BedDouble, Bath, X, Bed } from 'lucide-react';
 
-export default function HomeStaysPage() {
+const STAY_TYPES = ['1 BHK','2 BHK','3 BHK','PG'];
+
+function HomeStaysInner() {
   const { user } = useAuth();
+  const sp = useSearchParams();
   const [items, setItems] = useState<HomeStay[]>([]);
   const [loading, setLoading] = useState(true);
-  const [location, setLocation] = useState('');
+  const [location, setLocation] = useState(sp.get('location') || '');
+  const [type, setType] = useState(sp.get('type') || '');
+  const [q, setQ] = useState(sp.get('q') || '');
+  const [min, setMin] = useState(sp.get('min') || '');
+  const [max, setMax] = useState(sp.get('max') || '');
   const [bookItem, setBookItem] = useState<HomeStay | null>(null);
   const [form, setForm] = useState({ name:'', phone:'', location:'Delhi', date:'', notes:'' });
   const [msg, setMsg] = useState(''); const [err, setErr] = useState(''); const [sending, setSending] = useState(false);
 
-  useEffect(() => { (async () => {
+  const load = async () => {
     setLoading(true);
     const params = new URLSearchParams();
     if (location) params.set('location', location);
+    if (type) params.set('type', type);
+    if (q) params.set('q', q);
+    if (min) params.set('min', min);
+    if (max) params.set('max', max);
     const r = await fetch('/api/homestays?' + params.toString());
     const d = await r.json(); setItems(d.homestays || []); setLoading(false);
-  })(); }, [location]);
+  };
+  useEffect(() => { setLocation(sp.get('location')||''); setType(sp.get('type')||''); setQ(sp.get('q')||''); setMin(sp.get('min')||''); setMax(sp.get('max')||''); }, [sp]);
+  useEffect(() => { load(); /* eslint-disable-next-line */ }, [location, type, min, max, sp]);
   useEffect(() => { if (user) setForm(f => ({ ...f, name: user.name, phone: user.phone || '' })); }, [user]);
 
   const submit = async (e: React.FormEvent) => {
@@ -38,21 +52,25 @@ export default function HomeStaysPage() {
         <div className="container-main py-10 sm:py-14">
           <span className="text-rose-100 font-semibold text-sm">Stay Like Home</span>
           <h1 className="font-display text-3xl sm:text-4xl font-bold mt-2">Home Stays</h1>
-          <p className="text-rose-100 mt-2 max-w-2xl">Comfortable homestays and villas across Delhi NCR for short and long stays.</p>
+          <p className="text-rose-100 mt-2 max-w-2xl">Comfortable 1/2/3 BHK homestays, villas and PG across Delhi NCR for short and long stays.</p>
         </div>
       </div>
       <div className="container-main py-8">
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-card p-4 mb-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="bg-white rounded-2xl border border-slate-100 shadow-card p-4 mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           <select className="input" value={location} onChange={e=>setLocation(e.target.value)}><option value="">All Cities</option>{LOCATIONS.map(c=><option key={c} value={c}>{c}</option>)}</select>
-          <div className="sm:col-span-2 flex items-center text-sm text-slate-500">Showing {items.length} stays</div>
+          <select className="input" value={type} onChange={e=>setType(e.target.value)}><option value="">All Types</option>{STAY_TYPES.map(t=><option key={t} value={t}>{t}</option>)}</select>
+          <input className="input" type="number" placeholder="Min ₹/night" value={min} onChange={e=>setMin(e.target.value)} />
+          <input className="input" type="number" placeholder="Max ₹/night" value={max} onChange={e=>setMax(e.target.value)} />
+          <button onClick={load} className="btn-primary !py-2.5">Search</button>
         </div>
-        {loading ? <div className="text-slate-500 py-10 text-center">Loading...</div> : (
+        <p className="text-sm text-slate-500 mb-4">{items.length} stays found</p>
+        {loading ? <div className="text-slate-500 py-10 text-center">Loading...</div> : items.length === 0 ? <div className="bg-white rounded-2xl p-10 text-center border border-slate-100 text-slate-500">No stays found. Try another filter.</div> : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {items.map(h => (
               <div key={h.id} className="card overflow-hidden">
                 <div className="relative h-52">
                   <Image src={h.images[0]} alt={h.title} fill className="object-cover" />
-                  <span className="absolute top-3 left-3 badge bg-white/95 text-slate-800">{h.type}</span>
+                  <span className="absolute top-3 left-3 badge bg-white/95 text-slate-800">{h.bedrooms} BHK • {h.type}</span>
                 </div>
                 <div className="p-4">
                   <div className="flex items-start justify-between gap-2">
@@ -100,4 +118,8 @@ export default function HomeStaysPage() {
       )}
     </div>
   );
+}
+
+export default function HomeStaysPage() {
+  return <Suspense fallback={<div className="container-main py-20 text-center">Loading...</div>}><HomeStaysInner /></Suspense>;
 }

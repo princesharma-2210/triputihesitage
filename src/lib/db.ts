@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import bcrypt from 'bcryptjs';
-import { User, Property, InteriorService, HomeService, ServiceProvider, Material, HomeStay, ShiftService, SafetyProduct, Booking, Inquiry, Order, ListingRequest, Visit } from '@/types';
+import { User, Property, InteriorService, HomeService, ServiceProvider, Material, HomeStay, ShiftService, SafetyProduct, Booking, Inquiry, Order, ListingRequest, Visit, Subscription, Lead } from '@/types';
 
 export interface DB {
   users: User[];
@@ -18,6 +18,8 @@ export interface DB {
   orders: Order[];
   listingRequests: ListingRequest[];
   visits: Visit[];
+  subscriptions: Subscription[];
+  leads: Lead[];
 }
 
 import os from 'os';
@@ -48,10 +50,18 @@ function seed(): DB {
   ];
 
   const interiorServices: InteriorService[] = [
-    { id: 'i1', title: 'Complete Home Interior Package', category: 'Full Home', priceRange: '₹3.5L - ₹12L', description: 'End-to-end home interior with design, modular furniture, false ceiling, painting and execution.', image: 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=1200&q=80', rating: 4.8, reviews: 126, provider: 'Trupti Interiors', location: 'All' },
+    { id: 'i1', title: 'Turnkey Interior - Complete Home Package', category: 'Turnkey Interior', priceRange: '₹3.5L - ₹12L', description: 'End-to-end turnkey home interior with design, modular furniture, false ceiling, painting and execution.', image: 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=1200&q=80', rating: 4.8, reviews: 126, provider: 'Trupti Interiors', location: 'All' },
     { id: 'i2', title: 'Modular Kitchen Design', category: 'Modular Kitchen', priceRange: '₹1.2L - ₹4.5L', description: 'Modern modular kitchens with premium hardware, soft-close fittings and smart storage.', image: 'https://images.unsplash.com/photo-1556911220-bffba0dcb6e7?w=1200&q=80', rating: 4.7, reviews: 98, provider: 'KitchenCraft', location: 'All' },
-    { id: 'i3', title: 'Luxury Living Room Makeover', category: 'Living Room', priceRange: '₹1.5L - ₹6L', description: 'TV unit, wall panels, lighting, sofa layout and decor styling for a premium living room.', image: 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=1200&q=80', rating: 4.9, reviews: 84, provider: 'Urban Nest', location: 'Delhi' },
-    { id: 'i4', title: 'Office Interior & Workspace Setup', category: 'Office Interior', priceRange: '₹2L - ₹15L', description: 'Ergonomic office interiors, workstations, meeting rooms and branding walls.', image: 'https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=1200&q=80', rating: 4.6, reviews: 52, provider: 'WorkSpace Pro', location: 'Gurugram' },
+    { id: 'i3', title: 'Luxury Living Room Interior', category: 'Living Room Interior', priceRange: '₹1.5L - ₹6L', description: 'TV unit, wall panels, lighting, sofa layout and decor styling for a premium living room.', image: 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=1200&q=80', rating: 4.9, reviews: 84, provider: 'Urban Nest', location: 'Delhi' },
+    { id: 'i4', title: 'Commercial & Office Interior Setup', category: 'Commercial Interior', priceRange: '₹2L - ₹15L', description: 'Ergonomic office and commercial interiors, workstations, meeting rooms and branding walls.', image: 'https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=1200&q=80', rating: 4.6, reviews: 52, provider: 'WorkSpace Pro', location: 'Gurugram' },
+    { id: 'i5', title: 'Custom Modular Wardrobe', category: 'Modular Wardrobe', priceRange: '₹45K - ₹2.5L', description: 'Sliding and hinged wardrobes with custom storage, mirrors, loft units and premium finishes.', image: 'https://images.unsplash.com/photo-1616594039964-ae9021a400a0?w=1200&q=80', rating: 4.7, reviews: 76, provider: 'WardrobeWorks', location: 'All' },
+    { id: 'i6', title: 'Bedroom Interior Design', category: 'Bedroom Interior', priceRange: '₹80K - ₹4L', description: 'Complete bedroom makeover with bed back panel, wardrobe, side tables, lighting and soft furnishing.', image: 'https://images.unsplash.com/photo-1616593969747-4797dc75033e?w=1200&q=80', rating: 4.8, reviews: 65, provider: 'DreamSpace', location: 'Noida' },
+    { id: 'i7', title: 'False Ceiling & Cove Lighting', category: 'False Ceiling', priceRange: '₹35K - ₹1.6L', description: 'Pop and gypsum false ceilings with cove lighting, profile lights and designer patterns.', image: 'https://images.unsplash.com/photo-1600585154526-990dced4db0d?w=1200&q=80', rating: 4.6, reviews: 58, provider: 'CeilingCraft', location: 'All' },
+    { id: 'i8', title: 'Wall Panelling & Textures', category: 'Wall Panelling', priceRange: '₹25K - ₹1.2L', description: 'WPC louvers, PVC panels, wallpaper and textured paint for feature walls.', image: 'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?w=1200&q=80', rating: 4.5, reviews: 44, provider: 'WallArt Studio', location: 'Delhi' },
+    { id: 'i9', title: 'Customized Furniture', category: 'Customized Furniture', priceRange: '₹30K - ₹3L', description: 'Made-to-measure sofas, TV units, study tables, crockery units and storage furniture.', image: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=1200&q=80', rating: 4.7, reviews: 69, provider: 'CraftMyHome', location: 'All' },
+    { id: 'i10', title: 'Lighting & Electrical Design', category: 'Lighting & Electrical', priceRange: '₹15K - ₹1L', description: 'Complete home lighting plan, profile lights, decorative fixtures and safe electrical work.', image: 'https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?w=1200&q=80', rating: 4.6, reviews: 47, provider: 'BrightLine', location: 'Gurugram' },
+    { id: 'i11', title: 'Flooring & Tiling Work', category: 'Flooring & Tiling', priceRange: '₹40K - ₹2.5L', description: 'Vitrified tiles, wooden flooring, marble work and skirting with neat finishing.', image: 'https://images.unsplash.com/photo-1600566752355-35792bedcfea?w=1200&q=80', rating: 4.5, reviews: 39, provider: 'FloorPro', location: 'All' },
+    { id: 'i12', title: 'Painting & Wallpaper', category: 'Painting & Wallpaper', priceRange: '₹18K - ₹1L', description: 'Interior/exterior painting, texture finishes and designer wallpaper installation.', image: 'https://images.unsplash.com/photo-1562259949-e8e7689d7828?w=1200&q=80', rating: 4.6, reviews: 55, provider: 'ColorCraft', location: 'Faridabad' },
   ];
 
   const homeServices: HomeService[] = [
@@ -94,7 +104,16 @@ function seed(): DB {
     { id: 'sf4', name: 'Smoke & Gas Leak Alarm', category: 'Alarms', price: 1899, priceLabel: '₹1,899', description: 'Early warning alarm for smoke and LPG leakage with loud siren.', image: 'https://images.unsplash.com/photo-1582139329536-e7284fece509?w=1200&q=80', brand: 'AlertPro', inStock: true, rating: 4.4 },
   ];
 
-  return { users, properties, interiorServices, homeServices, serviceProviders, materials, homeStays, shiftServices, safetyProducts, bookings: [], inquiries: [], orders: [], listingRequests: [], visits: [] };
+  const subscriptions: Subscription[] = [
+    { id:'sub1', userId:'u2', userName:'Admin User', phone:'9999000002', plan:'PLATINUM', service:'Residential Property', location:'All', active:true, createdAt: now },
+    { id:'sub2', userId:'u3', userName:'Rahul Sharma', phone:'9999000003', plan:'GOLD', service:'Residential Property', location:'Delhi', active:true, createdAt: now },
+  ];
+  const ensureProp = (p: Property): Property => ({
+    ...p,
+    constructionStatus: p.constructionStatus || 'READY_TO_MOVE',
+    postedByType: p.postedByType || (/builder|corp|realty|infra|homes/i.test(p.ownerName) ? 'BUILDER' : 'OWNER'),
+  });
+  return { users, properties: properties.map(ensureProp), interiorServices, homeServices, serviceProviders, materials, homeStays, shiftServices, safetyProducts, bookings: [], inquiries: [], orders: [], listingRequests: [], visits: [], subscriptions, leads: [] };
 }
 
 function readDB(): DB {
@@ -104,6 +123,25 @@ function readDB(): DB {
       const db = JSON.parse(raw) as DB;
       if (!db.visits) db.visits = [];
       if (!db.listingRequests) db.listingRequests = [];
+      if (!db.subscriptions) db.subscriptions = [];
+      if (!db.leads) db.leads = [];
+      // migration: default construction status & posted-by type on properties
+      db.properties = (db.properties || []).map(p => ({
+        ...p,
+        constructionStatus: p.constructionStatus || 'READY_TO_MOVE',
+        postedByType: p.postedByType || (/builder|corp|realty|infra|homes/i.test(p.ownerName || '') ? 'BUILDER' : 'OWNER'),
+      }));
+      // migration: sync seed interior services (all 12 subtypes) + keep user-added ones
+      const seedInteriors = seed().interiorServices;
+      const seedIds = new Set(seedInteriors.map(i => i.id));
+      const extras = (db.interiorServices || []).filter(i => !seedIds.has(i.id));
+      db.interiorServices = [...seedInteriors, ...extras];
+      // migration: seed demo subscriptions/leads if empty
+      if (!db.subscriptions.length) {
+        const s = seed();
+        db.subscriptions = s.subscriptions;
+      }
+      if (!db.leads) db.leads = [];
       return db;
     }
   } catch {}

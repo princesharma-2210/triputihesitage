@@ -1,31 +1,36 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, Suspense } from 'react';
 import Image from 'next/image';
+import { useSearchParams } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { LOCATIONS, InteriorService } from '@/types';
 import { Star, X, Paintbrush } from 'lucide-react';
 
-const CATS = ['Full Home','Modular Kitchen','Living Room','Bedroom','Bathroom','Office Interior'];
+const CATS = ['Modular Kitchen','Modular Wardrobe','Living Room Interior','Bedroom Interior','False Ceiling','Wall Panelling','Customized Furniture','Lighting & Electrical','Flooring & Tiling','Painting & Wallpaper','Commercial Interior','Turnkey Interior'];
 
-export default function InteriorsPage() {
+function InteriorsInner() {
   const { user } = useAuth();
+  const sp = useSearchParams();
   const [items, setItems] = useState<InteriorService[]>([]);
   const [loading, setLoading] = useState(true);
-  const [category, setCategory] = useState('');
-  const [location, setLocation] = useState('');
+  const [category, setCategory] = useState(sp.get('category') || '');
+  const [location, setLocation] = useState(sp.get('location') || '');
+  const [q, setQ] = useState(sp.get('q') || '');
   const [bookItem, setBookItem] = useState<InteriorService | null>(null);
   const [form, setForm] = useState({ name:'', phone:'', location:'Delhi', date:'', notes:'' });
   const [msg, setMsg] = useState(''); const [err, setErr] = useState(''); const [sending, setSending] = useState(false);
 
-  useEffect(() => { (async () => {
+  const load = async () => {
     setLoading(true);
     const params = new URLSearchParams();
     if (category) params.set('category', category);
     if (location) params.set('location', location);
+    if (q) params.set('q', q);
     const r = await fetch('/api/interior?' + params.toString());
     const d = await r.json(); setItems(d.interiors || []); setLoading(false);
-  })(); }, [category, location]);
-
+  };
+  useEffect(() => { setCategory(sp.get('category')||''); setLocation(sp.get('location')||''); setQ(sp.get('q')||''); }, [sp]);
+  useEffect(() => { load(); /* eslint-disable-next-line */ }, [category, location, sp]);
   useEffect(() => { if (user) setForm(f => ({ ...f, name: user.name, phone: user.phone || '' })); }, [user]);
 
   const submit = async (e: React.FormEvent) => {
@@ -43,17 +48,19 @@ export default function InteriorsPage() {
         <div className="container-main py-10 sm:py-14">
           <span className="text-pink-200 font-semibold text-sm">Design & Execution</span>
           <h1 className="font-display text-3xl sm:text-4xl font-bold mt-2">Home Interiors</h1>
-          <p className="text-pink-100 mt-2 max-w-2xl">From modular kitchens to full home interiors - get expert design and hassle-free execution.</p>
+          <p className="text-pink-100 mt-2 max-w-2xl">From modular kitchens to turnkey interiors - get expert design and hassle-free execution.</p>
         </div>
       </div>
       <div className="container-main py-8">
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-card p-4 mb-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="bg-white rounded-2xl border border-slate-100 shadow-card p-4 mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <input className="input" placeholder="Search interior service..." value={q} onChange={e=>setQ(e.target.value)} />
           <select className="input" value={category} onChange={e=>setCategory(e.target.value)}><option value="">All Categories</option>{CATS.map(c=><option key={c} value={c}>{c}</option>)}</select>
           <select className="input" value={location} onChange={e=>setLocation(e.target.value)}><option value="">All Cities</option>{LOCATIONS.map(c=><option key={c} value={c}>{c}</option>)}</select>
-          <div className="flex items-center text-sm text-slate-500">Showing {items.length} services</div>
+          <button onClick={load} className="btn-primary !py-2.5">Search</button>
         </div>
+        <p className="text-sm text-slate-500 mb-4">{items.length} services found</p>
 
-        {loading ? <div className="text-slate-500 py-10 text-center">Loading...</div> : (
+        {loading ? <div className="text-slate-500 py-10 text-center">Loading...</div> : items.length === 0 ? <div className="bg-white rounded-2xl p-10 text-center border border-slate-100 text-slate-500">No interior services found. Try another filter.</div> : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {items.map(s => (
               <div key={s.id} className="card overflow-hidden flex flex-col sm:flex-row">
@@ -101,4 +108,8 @@ export default function InteriorsPage() {
       )}
     </div>
   );
+}
+
+export default function InteriorsPage() {
+  return <Suspense fallback={<div className="container-main py-20 text-center">Loading...</div>}><InteriorsInner /></Suspense>;
 }

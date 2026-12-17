@@ -1,21 +1,33 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, Suspense } from 'react';
 import Image from 'next/image';
+import { useSearchParams } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { LOCATIONS, ShiftService } from '@/types';
 import { Star, Truck, CheckCircle2, X } from 'lucide-react';
 
-export default function ShiftingPage() {
+const TYPES = ['Home Shifting','Office Shifting','Vehicle Transport','Local Delivery'];
+
+function ShiftingInner() {
   const { user } = useAuth();
+  const sp = useSearchParams();
   const [items, setItems] = useState<ShiftService[]>([]);
   const [loading, setLoading] = useState(true);
+  const [type, setType] = useState(sp.get('type') || sp.get('category') || '');
+  const [q, setQ] = useState(sp.get('q') || '');
   const [bookItem, setBookItem] = useState<ShiftService | null>(null);
   const [form, setForm] = useState({ name:'', phone:'', location:'Delhi', date:'', notes:'' });
   const [msg, setMsg] = useState(''); const [err, setErr] = useState(''); const [sending, setSending] = useState(false);
 
-  useEffect(() => { (async () => {
-    const r = await fetch('/api/shifting'); const d = await r.json(); setItems(d.services || []); setLoading(false);
-  })(); }, []);
+  const load = async (over?: {type?:string; q?:string}) => {
+    setLoading(true);
+    const params = new URLSearchParams();
+    const t = over?.type ?? type; const qq = over?.q ?? q;
+    if (t) params.set('type', t);
+    if (qq) params.set('q', qq);
+    const r = await fetch('/api/shifting?' + params.toString()); const d = await r.json(); setItems(d.services || []); setLoading(false);
+  };
+  useEffect(() => { setType(sp.get('type')||sp.get('category')||''); setQ(sp.get('q')||''); load({ type: sp.get('type')||sp.get('category')||'', q: sp.get('q')||'' }); /* eslint-disable-next-line */ }, [sp]);
   useEffect(() => { if (user) setForm(f => ({ ...f, name: user.name, phone: user.phone || '' })); }, [user]);
 
   const submit = async (e: React.FormEvent) => {
@@ -37,7 +49,13 @@ export default function ShiftingPage() {
         </div>
       </div>
       <div className="container-main py-8">
-        {loading ? <div className="text-slate-500 py-10 text-center">Loading...</div> : (
+        <div className="bg-white rounded-2xl border border-slate-100 shadow-card p-4 mb-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <input className="input" placeholder="Search shifting service..." value={q} onChange={e=>setQ(e.target.value)} />
+          <select className="input" value={type} onChange={e=>setType(e.target.value)}><option value="">All Types</option>{TYPES.map(t=><option key={t} value={t}>{t}</option>)}</select>
+          <button onClick={() => load()} className="btn-primary !py-2.5">Search</button>
+        </div>
+        <p className="text-sm text-slate-500 mb-4">{items.length} services found</p>
+        {loading ? <div className="text-slate-500 py-10 text-center">Loading...</div> : items.length === 0 ? <div className="bg-white rounded-2xl p-10 text-center border border-slate-100 text-slate-500">No shifting services found. Try another filter.</div> : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {items.map(s => (
               <div key={s.id} className="card overflow-hidden">
@@ -67,7 +85,7 @@ export default function ShiftingPage() {
           <div className="relative bg-white rounded-2xl shadow-xl w-full max-w-lg p-6 max-h-[90vh] overflow-y-auto">
             <div className="flex items-start justify-between gap-3 mb-4">
               <div><h3 className="font-display text-xl font-bold">Book Shifting</h3><p className="text-sm text-slate-500">{bookItem.title}</p></div>
-              <button onClick={() => setBookItem(null)} className="p-2 hover:bg-slate-100 rounded-lg"><X size={18} /></button>
+              <button onClick={() => setBookItem(null)} className="p-2 hover:bg-slate-100 rounded-lg"><X size={17} /></button>
             </div>
             {msg ? <div className="bg-emerald-50 text-emerald-800 p-4 rounded-xl text-sm">{msg}<button onClick={() => setBookItem(null)} className="block mt-2 font-semibold underline">Close</button></div> : (
               <form onSubmit={submit} className="space-y-3">
@@ -85,4 +103,8 @@ export default function ShiftingPage() {
       )}
     </div>
   );
+}
+
+export default function ShiftingPage() {
+  return <Suspense fallback={<div className="container-main py-20 text-center">Loading...</div>}><ShiftingInner /></Suspense>;
 }
